@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circumference Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0px;
+            padding: 20px;
+            background-color: #f4f4f9;
+            overflow: hidden;
+        }
+        #animationCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1; 
+        }
+        .calculator {
+            position: relative;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 300px;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #ea6417;
+        }
+        .result {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <h3>Circumference Calculator</h3>
+    <label for="radius">Enter Radius:</label>
+    <input type="number" id="radius" placeholder="e.g., 5" min="0" step="any">
+    
+    <button onclick="calculateCircumference()">Calculate</button>
+    
+    <div class="result" id="output"></div>
+</div>
+
+<script>
+    const convas = document.getElementById('animationCanvas');
+    const ctx = canvas.getContext('2d');
+
+// Set canvas dimensions to match the window size
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+
+const ball = {
+    x: 0,
+    y: 0,
+    radius: 0,
+    vx: 4,       
+    vy: 3,     
+    isActive: false
+};
+
+
+
+function calculateCircumference() {
+    // 1. Get the value from the input field
+    const radiusInput = document.getElementById('radius').value;
+    
+    // 2. Convert the input text into a number
+    const radius = parseFloat(radiusInput);
+    
+    // 3. Validate that the user entered a valid positive number
+    if (isNaN(radius) || radius < 0) {
+        document.getElementById('output').innerText = "Please enter a valid positive number.";
+        return;
+    }
+    
+    
+    const circumference = 2 * Math.PI * radius;
+    
+
+    document.getElementById('output').innerText = `Circumference: ${circumference.toFixed(2)}`;
+}
+
+
+function handleCalculateAndAnimate() {
+    const radiusInput = document.getElementById('radius').value;
+    const radius = parseFloat(radiusInput);
+    
+    if (isNaN(radius) || radius <= 0) {
+        document.getElementById('output').innerText = "Please enter a valid positive number.";
+        ball.isActive = false; // Stop animation if input is bad
+        return;
+    }
+    
+    
+    const circumference = 2 * Math.PI * radius;
+    document.getElementById('output').innerText = `Circumference: ${circumference.toFixed(2)}`;
+    
+    
+    ball.radius = radius;
+    ball.x = canvas.width / 2;
+    ball.y = canvas.height / 2;
+    
+    // Only kick off the loop if it wasn't already running
+    if (!ball.isActive) {
+        ball.isActive = true;
+        animate();
+    }
+}
+
+
+function animate() {
+    if (!ball.isActive) return;
+
+    
+    requestAnimationFrame(animate);
+
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  //Draw the circle
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 123, 255, 0.6)'; // Matching transparency
+    ctx.fill();
+    ctx.strokeStyle = '#007BFF';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.closePath();
+
+    // Update the position for the next frame
+    ball.x += ball.vx;
+    ball.y += ball.vy;
+
+    //  Bounce Off Walls (accounting for the circle's size)
+    // Left or Right wall
+    if (ball.x + ball.radius > canvas.width || ball.x - ball.radius < 0) {
+        ball.vx = -ball.vx; // Reverse horizontal direction
+    }
+    // Top or Bottom wall
+    if (ball.y + ball.radius > canvas.height || ball.y - ball.radius < 0) {
+        ball.vy = -ball.vy; // Reverse vertical direction
+    }
+}
+
+
+</script>
+
+</body>
+</html>
